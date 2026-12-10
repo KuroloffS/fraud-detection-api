@@ -1,0 +1,24 @@
+# Data (download or generate it; never commit it)
+data/*
+!data/.gitkeep
+
+# Experiment tracking and runtime output
+mlruns/
+mlflow.db
+mlflow-data/
+logs/
+reports/*
+!reports/.gitkeep
+
+# Models: commit models/model.joblib + models/model.json so Render can serve them.
+models/ci-*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.ipynb_checkpoints/

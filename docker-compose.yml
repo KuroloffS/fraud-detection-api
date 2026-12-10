@@ -1,0 +1,27 @@
+# docker compose up -d        -> API on :8000 and MLflow on :5000
+# Then train against the MLflow server:
+#   MLFLOW_TRACKING_URI=http://localhost:5000 make train
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_PATH: /app/models/model.joblib
+      PREDICTION_LOG: /app/logs/predictions.jsonl
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+  mlflow:
+    image: python:3.12-slim
+    command: >
+      sh -c "pip install --quiet mlflow &&
+             mlflow server --host 0.0.0.0 --port 5000
+             --backend-store-uri sqlite:////mlflow/mlflow.db
+             --artifacts-destination /mlflow/artifacts"
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlflow-data:/mlflow
+    restart: unless-stopped

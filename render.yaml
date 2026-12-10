@@ -1,0 +1,12 @@
+# Render Blueprint: Render -> New -> Blueprint -> pick this repo.
+# autoDeploy is off: GitHub Actions calls the deploy hook only after tests and the quality gate pass.
+services:
+  - type: web
+    name: fraud-detection-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: LOG_PREDICTIONS
+        value: "1"

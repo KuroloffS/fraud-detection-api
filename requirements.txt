@@ -1,0 +1,10 @@
+# Runtime dependencies for the API (kept small so the Docker image stays small)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+xgboost>=2.1
+joblib>=1.4
+prometheus-client>=0.20

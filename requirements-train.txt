@@ -1,0 +1,5 @@
+# Training and monitoring (not needed inside the API image)
+-r requirements.txt
+mlflow>=3.0
+evidently>=0.7,<0.8
+httpx>=0.27

@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+venv
+data
+mlruns
+mlflow.db
+mlflow-data
+logs
+reports
+tests
+scripts
+**/__pycache__
+.pytest_cache
+.ruff_cache
+models/ci-*

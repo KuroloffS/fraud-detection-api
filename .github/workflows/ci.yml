@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src:.
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Unit and API tests
+        run: pytest -q
+
+      - name: Train on synthetic data and run the quality gate
+        run: |
+          python -m fraud.synthetic --rows 30000 --out data/sample/transactions.csv
+          python -m fraud.train --data data/sample/transactions.csv --model-path models/ci-model.joblib --no-mlflow
+          python -m fraud.evaluate --metadata models/ci-model.json --min-pr-auc 0.70
+
+      - name: Build the Docker image
+        run: docker build -t fraud-detection-api:ci .
+
+  deploy:
+    # Runs only on main, and only after every test above passed.
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Trigger the Render deploy hook
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL"
